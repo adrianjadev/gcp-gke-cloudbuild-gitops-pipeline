@@ -1,0 +1,108 @@
+# Continuous Integration (CI) Pipeline for hello-cloudbuild-app
+# Hardened replacement for GSP1077 Task 6: uses Secret Manager SSH deploy keys
+# via availableSecrets instead of plaintext credentials embedded in Git URLs.
+
+substitutions:
+  _REGION: 'us-east1'
+  _AR_REPO: 'my-repository'
+  _IMAGE_NAME: 'hello-cloudbuild'
+  _SHORT_SHA: 'v1.0'
+  _COMMIT_SHA: 'v1.0'
+  _ENV_REPO_URL: 'git@github.com:your-org/hello-cloudbuild-env.git'
+  _SSH_SECRET: 'ssh_key_secret'
+
+steps:
+  # Step 1: Run automated Python unit tests before building any container image
+  - name: 'python:3.11-slim'
+    id: 'Test'
+    entrypoint: /bin/sh
+    args:
+      - '-c'
+      - 'pip install --no-cache-dir flask==3.0.3 && python test_app.py -v'
+
+  # Step 2: Build immutable container image tagged with the 7-char Git commit SHA
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'Build'
+    args:
+      - 'build'
+      - '-t'
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_IMAGE_NAME}:${_SHORT_SHA}'
+      - '.'
+
+  # Step 3: Push container image to regional Artifact Registry (auto-scanned by Artifact Analysis)
+  - name: 'gcr.io/cloud-builders/docker'
+    id: 'Push'
+    args:
+      - 'push'
+      - '${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_IMAGE_NAME}:${_SHORT_SHA}'
+
+  # Step 4: Configure ephemeral SSH key from Secret Manager in a shared volume
+  - name: 'gcr.io/cloud-builders/git'
+    id: 'Configure SSH'
+    secretEnv: ['SSH_KEY']
+    entrypoint: /bin/sh
+    volumes:
+      - name: 'ssh'
+        path: '/root/.ssh'
+    args:
+      - '-c'
+      - |
+        mkdir -p /root/.ssh
+        printf '%s\n' "$$SSH_KEY" > /root/.ssh/id_rsa
+        chmod 0400 /root/.ssh/id_rsa
+        ssh-keyscan -t rsa,ed25519 github.com >> /root/.ssh/known_hosts 2>/dev/null || true
+
+  # Step 5: Clone the environment repository (candidate branch)
+  - name: 'gcr.io/cloud-builders/git'
+    id: 'Clone env repo'
+    entrypoint: /bin/sh
+    volumes:
+      - name: 'ssh'
+        path: '/root/.ssh'
+    args:
+      - '-c'
+      - |
+        git clone -b candidate "${_ENV_REPO_URL}" hello-cloudbuild-env
+        cd hello-cloudbuild-env
+        git config user.email "cloudbuild-bot@example.com"
+        git config user.name "Cloud Build CI"
+
+  # Step 6: Render kubernetes.yaml from template with exact region, project, repo, and commit SHA
+  - name: 'gcr.io/cloud-builders/gcloud'
+    id: 'Generate manifest'
+    entrypoint: /bin/sh
+    args:
+      - '-c'
+      - |
+        sed "s|REGION|${_REGION}|g; s|GOOGLE_CLOUD_PROJECT|$PROJECT_ID|g; s|AR_REPO|${_AR_REPO}|g; s|COMMIT_SHA|${_SHORT_SHA}|g" \
+          kubernetes.yaml.tpl > hello-cloudbuild-env/kubernetes.yaml
+
+  # Step 7: Commit and push updated manifest to the candidate branch to trigger CD
+  - name: 'gcr.io/cloud-builders/git'
+    id: 'Push manifest'
+    entrypoint: /bin/sh
+    volumes:
+      - name: 'ssh'
+        path: '/root/.ssh'
+    args:
+      - '-c'
+      - |
+        set -eu
+        cd hello-cloudbuild-env
+        git add kubernetes.yaml
+        if git diff --cached --quiet; then
+          echo "Manifest unchanged; skipping candidate commit."
+        else
+          git commit -m "Deploying image ${_REGION}-docker.pkg.dev/$PROJECT_ID/${_AR_REPO}/${_IMAGE_NAME}:${_SHORT_SHA}
+
+        Built from commit ${_COMMIT_SHA} of repository hello-cloudbuild-app"
+          git push origin candidate
+        fi
+
+availableSecrets:
+  secretManager:
+    - versionName: 'projects/$PROJECT_ID/secrets/${_SSH_SECRET}/versions/latest'
+      env: 'SSH_KEY'
+
+options:
+  logging: CLOUD_LOGGING_ONLY

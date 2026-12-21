@@ -1,0 +1,21 @@
+# Copy this file to terraform.tfvars and populate your sandbox GCP project values.
+# Never commit terraform.tfvars containing real production project identifiers.
+
+project_id                = "your-sandbox-gcp-project-id"
+region                    = "us-east1"
+app_name                  = "hello-cloudbuild"
+artifact_registry_repo_id = "my-repository"
+cluster_name              = "hello-cloudbuild"
+node_count_per_zone       = 1
+node_machine_type         = "e2-medium"
+node_disk_size_gb         = 50
+release_channel           = "REGULAR"
+deletion_protection       = false
+ssh_secret_id             = "ssh_key_secret"
+grant_default_sa_bindings = true
+
+# Optional: enable declarative 2nd-gen Cloud Build triggers after linking Git repositories
+enable_cloudbuild_triggers = false
+app_repository_resource_id = ""
+env_repository_resource_id = ""
+env_repo_ssh_url           = "git@github.com:your-org/hello-cloudbuild-env.git"

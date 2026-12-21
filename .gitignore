@@ -1,0 +1,39 @@
+# Terraform local state, cache, and real variable overrides
+**/.terraform/*
+.terraform/
+.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Credentials, SSH keys, and secrets (NEVER commit)
+*.json
+!package.json
+*.pem
+*.key
+id_rsa
+id_rsa.pub
+.env
+.env.*
+workingdir/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+*.swp

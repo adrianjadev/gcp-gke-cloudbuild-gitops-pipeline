@@ -1,0 +1,289 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 680" width="1200" height="680" role="img" aria-labelledby="title desc">
+  <title id="title">GKE GitOps CI/CD Pipeline with Cloud Build — Animated Packet &amp; Artifact Flow</title>
+  <desc id="desc">Animated architecture diagram illustrating code commits, Cloud Build CI tests and Docker pushes to Artifact Registry, Secret Manager SSH key retrieval, GitOps manifest promotion from candidate to production, and GKE rolling deployments.</desc>
+
+  <defs>
+    <style>
+      .bg { fill: #0d1117; }
+      .header-bg { fill: #161b22; stroke: #30363d; stroke-width: 1; }
+      .title-text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #f0f6fc; }
+      .subtitle-text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12.5px; fill: #8b949e; }
+      .zone-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; }
+      .card-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 13.5px; font-weight: 700; fill: #f0f6fc; }
+      .card-sub { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; fill: #8b949e; }
+      .status-ok { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; font-weight: 600; fill: #3fb950; }
+      .card-item { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 11.5px; fill: #c9d1d9; }
+      .badge-text { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10.5px; font-weight: 600; fill: #f0f6fc; }
+      .edge-label { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 10px; font-weight: 600; }
+      .legend-text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; font-size: 12px; fill: #c9d1d9; }
+
+      .flow-blue { fill: none; stroke: #58a6ff; stroke-width: 2.2; stroke-dasharray: 8 6; animation: dashMove 1.4s linear infinite; }
+      .flow-purple { fill: none; stroke: #bc8cff; stroke-width: 2.0; stroke-dasharray: 6 6; animation: dashMove 1.6s linear infinite; }
+      .flow-amber { fill: none; stroke: #f0883e; stroke-width: 2.2; stroke-dasharray: 8 6; animation: dashMove 1.5s linear infinite; }
+      .flow-green { fill: none; stroke: #3fb950; stroke-width: 2.2; stroke-dasharray: 8 6; animation: dashMove 1.3s linear infinite; }
+
+      .pulse-node { animation: nodePulse 3.2s ease-in-out infinite; }
+      .live-dot { animation: liveBlink 1.8s ease-in-out infinite; }
+
+      @keyframes dashMove {
+        from { stroke-dashoffset: 28; }
+        to   { stroke-dashoffset: 0; }
+      }
+      @keyframes nodePulse {
+        0%, 100% { stroke-opacity: 0.75; }
+        50%      { stroke-opacity: 1.0; }
+      }
+      @keyframes liveBlink {
+        0%, 100% { opacity: 1; }
+        50%      { opacity: 0.3; }
+      }
+    </style>
+
+    <filter id="glow-blue" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+    <filter id="glow-amber" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+    <filter id="glow-green" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+    <filter id="glow-purple" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="3" result="blur" />
+      <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#58a6ff" />
+    </marker>
+    <marker id="arr-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#bc8cff" />
+    </marker>
+    <marker id="arr-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f0883e" />
+    </marker>
+    <marker id="arr-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3fb950" />
+    </marker>
+  </defs>
+
+  <!-- Canvas Background -->
+  <rect class="bg" x="0" y="0" width="1200" height="680" rx="12" />
+
+  <!-- Top Header Banner -->
+  <rect class="header-bg" x="20" y="16" width="1160" height="58" rx="10" />
+  <text class="title-text" x="40" y="42">GKE GitOps CI/CD Pipeline with Cloud Build (GSP1077)</text>
+  <text class="subtitle-text" x="40" y="61">Automated Unit Testing · Artifact Registry Container Build · Secret Manager SSH Auth · Dual-Repo GitOps Promotion &amp; Rollback</text>
+
+  <!-- Live Status Pill -->
+  <rect x="1008" y="30" width="152" height="30" rx="15" fill="#132a1e" stroke="#2ea043" stroke-width="1.2" />
+  <circle class="live-dot" cx="1028" cy="45" r="5" fill="#3fb950" />
+  <text class="badge-text" x="1042" y="49">LIVE FLOW ACTIVE</text>
+
+  <!-- ZONE 1: Developer & Dual GitOps Repositories -->
+  <rect x="20" y="90" width="272" height="500" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1.5" />
+  <text class="zone-title" x="36" y="114" fill="#8b949e">1. Developer &amp; GitOps Repos</text>
+
+  <rect class="pulse-node" x="38" y="130" width="236" height="84" rx="10" fill="#1c2128" stroke="#58a6ff" stroke-width="1.6" />
+  <text class="card-title" x="54" y="154">Developer Workstation</text>
+  <text class="card-sub" x="54" y="174">git push origin main</text>
+  <text class="card-item" x="54" y="196">Commits app.py &amp; test_app.py</text>
+
+  <rect class="pulse-node" x="38" y="250" width="236" height="98" rx="10" fill="#1c2128" stroke="#f0883e" stroke-width="1.6" />
+  <text class="card-title" x="54" y="274">hello-cloudbuild-app</text>
+  <rect x="202" y="258" width="58" height="20" rx="10" fill="#3b2614" stroke="#f0883e" stroke-width="1" />
+  <text class="badge-text" x="217" y="272">main</text>
+  <text class="card-sub" x="54" y="296">Dockerfile · kubernetes.yaml.tpl</text>
+  <text class="card-item" x="54" y="317">Source code &amp; CI pipeline config</text>
+  <text class="card-sub" x="54" y="335">Triggers Cloud Build CI</text>
+
+  <rect class="pulse-node" x="38" y="384" width="236" height="186" rx="10" fill="#1c2128" stroke="#f0883e" stroke-width="1.6" />
+  <text class="card-title" x="54" y="408">hello-cloudbuild-env</text>
+  <text class="card-sub" x="54" y="427">GitOps Manifests (Isolated Lifecycle)</text>
+
+  <rect x="52" y="442" width="208" height="52" rx="8" fill="#2c1d12" stroke="#f0883e" stroke-width="1.2" />
+  <text class="badge-text" x="64" y="462">branch: candidate</text>
+  <text class="card-sub" x="64" y="481">kubernetes.yaml (all attempts)</text>
+
+  <rect x="52" y="506" width="208" height="52" rx="8" fill="#132a1e" stroke="#3fb950" stroke-width="1.2" />
+  <text class="badge-text" x="64" y="526">branch: production</text>
+  <text class="card-sub" x="64" y="545">verified live cluster state</text>
+
+  <!-- ZONE 2: Cloud Build Serverless CI/CD -->
+  <rect x="326" y="90" width="530" height="266" rx="12" fill="#111b27" stroke="#1f6feb" stroke-width="1.5" />
+  <text class="zone-title" x="344" y="114" fill="#58a6ff">2. Cloud Build Serverless CI/CD Plane</text>
+
+  <rect class="pulse-node" x="346" y="130" width="232" height="206" rx="10" fill="#162436" stroke="#58a6ff" stroke-width="1.8" />
+  <text class="card-title" x="362" y="156">CI Pipeline (app-repo)</text>
+  <text class="card-sub" x="362" y="176">cloudbuild.yaml</text>
+  <line x1="362" y1="188" x2="562" y2="188" stroke="#2c4463" stroke-width="1" />
+  <text class="card-item" x="362" y="210">1. Unit Tests (python test_app.py)</text>
+  <text class="card-item" x="362" y="236">2. Docker Build (:SHORT_SHA)</text>
+  <text class="card-item" x="362" y="262">3. Push to Artifact Registry</text>
+  <text class="card-item" x="362" y="288">4. Render kubernetes.yaml</text>
+  <text class="card-item" x="362" y="314">5. Push to env (candidate)</text>
+
+  <rect class="pulse-node" x="606" y="130" width="232" height="206" rx="10" fill="#162436" stroke="#3fb950" stroke-width="1.8" />
+  <text class="card-title" x="622" y="156">CD Pipeline (env-repo)</text>
+  <text class="card-sub" x="622" y="176">cloudbuild.yaml</text>
+  <line x1="622" y1="188" x2="822" y2="188" stroke="#244a38" stroke-width="1" />
+  <text class="card-item" x="622" y="210">1. kubectl apply -f manifest</text>
+  <text class="card-item" x="622" y="236">2. Verify rollout status gate</text>
+  <text class="card-item" x="622" y="262">3. Fetch SSH key via Secret Mgr</text>
+  <text class="card-item" x="622" y="288">4. Promote to production branch</text>
+  <text class="card-item" x="622" y="314">5. 1-Click Rebuild = Rollback</text>
+
+  <!-- ZONE 3: GCP Security, Secrets & Artifact Registry -->
+  <rect x="326" y="382" width="530" height="208" rx="12" fill="#1b1426" stroke="#8957e5" stroke-width="1.5" />
+  <text class="zone-title" x="344" y="406" fill="#bc8cff">3. Artifact Registry, Secret Manager &amp; IAM</text>
+
+  <rect class="pulse-node" x="346" y="424" width="232" height="146" rx="10" fill="#231a33" stroke="#bc8cff" stroke-width="1.6" />
+  <text class="card-title" x="362" y="450">Artifact Registry</text>
+  <text class="card-sub" x="362" y="470">us-east1-docker.pkg.dev</text>
+  <line x1="362" y1="482" x2="562" y2="482" stroke="#443366" stroke-width="1" />
+  <text class="card-item" x="362" y="504">Repo: my-repository (Docker)</text>
+  <text class="card-item" x="362" y="528">Immutable tags: :SHORT_SHA</text>
+  <text class="card-item" x="362" y="552">Artifact Analysis auto-scan</text>
+
+  <rect class="pulse-node" x="606" y="424" width="232" height="146" rx="10" fill="#231a33" stroke="#bc8cff" stroke-width="1.6" />
+  <text class="card-title" x="622" y="450">Secret Manager &amp; IAM</text>
+  <text class="card-sub" x="622" y="470">ssh_key_secret (4096-bit RSA)</text>
+  <line x1="622" y1="482" x2="822" y2="482" stroke="#443366" stroke-width="1" />
+  <text class="card-item" x="622" y="504">Scoped roles/secretAccessor</text>
+  <text class="card-item" x="622" y="528">roles/container.developer</text>
+  <text class="card-item" x="622" y="552">Zero plaintext creds in Git</text>
+
+  <!-- ZONE 4: GKE Production Runtime -->
+  <rect x="890" y="90" width="290" height="500" rx="12" fill="#102119" stroke="#2ea043" stroke-width="1.5" />
+  <text class="zone-title" x="908" y="114" fill="#3fb950">4. GKE Runtime (us-east1)</text>
+
+  <rect class="pulse-node" x="910" y="130" width="250" height="132" rx="10" fill="#132a1e" stroke="#3fb950" stroke-width="1.8" />
+  <text class="card-title" x="926" y="156">GKE: hello-cloudbuild</text>
+  <text class="card-sub" x="926" y="176">Regional Cluster (REGULAR)</text>
+  <line x1="926" y1="188" x2="1144" y2="188" stroke="#26543c" stroke-width="1" />
+  <text class="card-item" x="926" y="210">Shielded Managed Node Pool</text>
+  <text class="card-item" x="926" y="234">Workload Identity Enabled</text>
+  <text class="card-item" x="926" y="254">Pulls immutable :SHORT_SHA</text>
+
+  <rect class="pulse-node" x="910" y="294" width="250" height="114" rx="10" fill="#132a1e" stroke="#3fb950" stroke-width="1.6" />
+  <text class="card-title" x="926" y="320">K8s Service (LoadBalancer)</text>
+  <text class="card-sub" x="926" y="340">External IP :80 -&gt; Pod :8080</text>
+  <text class="card-item" x="926" y="366">Health probes gate traffic shift</text>
+  <text class="card-item" x="926" y="390">Zero-downtime rolling update</text>
+
+  <rect class="pulse-node" x="910" y="440" width="250" height="130" rx="10" fill="#132a1e" stroke="#3fb950" stroke-width="1.6" />
+  <text class="card-title" x="926" y="466">Flask App Pods (Non-Root)</text>
+  <text class="card-sub" x="926" y="486">hello-cloudbuild:&lt;SHA&gt;</text>
+  <rect x="926" y="502" width="218" height="50" rx="7" fill="#0d1117" stroke="#2ea043" stroke-width="1" />
+  <text class="badge-text" x="938" y="523">HTTP GET / :8080</text>
+  <text class="status-ok" x="938" y="542">200 OK "Hello Cloud Build!"</text>
+
+  <!-- ANIMATED PACKET FLOW PATHS & MOVING PACKETS -->
+  <path id="p-dev-app" class="flow-blue" d="M 156 214 L 156 248" marker-end="url(#arr-blue)" />
+  <circle r="4.5" fill="#58a6ff" filter="url(#glow-blue)">
+    <animateMotion dur="2.0s" repeatCount="indefinite" rotate="auto">
+      <mpath href="#p-dev-app" />
+    </animateMotion>
+  </circle>
+
+  <path id="p-app-ci" class="flow-blue" d="M 274 294 C 304 294, 304 218, 344 218" marker-end="url(#arr-blue)" />
+  <text class="edge-label" x="282" y="209" fill="#58a6ff">CI Trigger</text>
+  <circle r="5" fill="#58a6ff" filter="url(#glow-blue)">
+    <animateMotion dur="2.6s" repeatCount="indefinite">
+      <mpath href="#p-app-ci" />
+    </animateMotion>
+  </circle>
+
+  <path id="p-ci-ar" class="flow-blue" d="M 462 336 L 462 422" marker-end="url(#arr-blue)" />
+  <text class="edge-label" x="470" y="374" fill="#58a6ff">docker push :SHA</text>
+  <circle r="5" fill="#58a6ff" filter="url(#glow-blue)">
+    <animateMotion dur="2.4s" begin="0.5s" repeatCount="indefinite">
+      <mpath href="#p-ci-ar" />
+    </animateMotion>
+  </circle>
+
+  <path id="p-sm-ci" class="flow-purple" d="M 650 424 L 650 370 L 538 370 L 538 338" marker-end="url(#arr-purple)" />
+  <circle r="4.5" fill="#bc8cff" filter="url(#glow-purple)">
+    <animateMotion dur="3.0s" begin="0.3s" repeatCount="indefinite">
+      <mpath href="#p-sm-ci" />
+    </animateMotion>
+  </circle>
+
+  <path id="p-sm-cd" class="flow-purple" d="M 722 424 L 722 338" marker-end="url(#arr-purple)" />
+  <text class="edge-label" x="730" y="374" fill="#bc8cff">SSH Key</text>
+  <circle r="4.5" fill="#bc8cff" filter="url(#glow-purple)">
+    <animateMotion dur="2.6s" begin="1.0s" repeatCount="indefinite">
+      <mpath href="#p-sm-cd" />
+    </animateMotion>
+  </circle>
+
+  <path id="p-ci-cand" class="flow-amber" d="M 346 312 C 306 312, 314 468, 276 468" marker-end="url(#arr-amber)" />
+  <text class="edge-label" x="282" y="374" fill="#f0883e">manifest</text>
+  <circle r="5" fill="#f0883e" filter="url(#glow-amber)">
+    <animateMotion dur="3.0s" begin="0.8s" repeatCount="indefinite">
+      <mpath href="#p-ci-cand" />
+    </animateMotion>
+  </circle>
+
+  <path id="p-cand-cd" class="flow-amber" d="M 274 452 C 318 452, 588 358, 596 232 L 604 232" marker-end="url(#arr-amber)" />
+  <circle r="5" fill="#f0883e" filter="url(#glow-amber)">
+    <animateMotion dur="3.4s" begin="1.4s" repeatCount="indefinite">
+      <mpath href="#p-cand-cd" />
+    </animateMotion>
+  </circle>
+
+  <path id="p-cd-gke" class="flow-green" d="M 838 196 L 908 196" marker-end="url(#arr-green)" />
+  <text class="edge-label" x="844" y="186" fill="#3fb950">kubectl</text>
+  <circle r="5" fill="#3fb950" filter="url(#glow-green)">
+    <animateMotion dur="2.0s" begin="0.4s" repeatCount="indefinite">
+      <mpath href="#p-cd-gke" />
+    </animateMotion>
+  </circle>
+
+  <path id="p-ar-gke" class="flow-green" d="M 578 560 L 594 560 L 594 584 L 874 584 L 874 504 L 908 504" marker-end="url(#arr-green)" />
+  <circle r="4.5" fill="#3fb950" filter="url(#glow-green)">
+    <animateMotion dur="3.6s" begin="0.9s" repeatCount="indefinite">
+      <mpath href="#p-ar-gke" />
+    </animateMotion>
+  </circle>
+
+  <path id="p-gke-svc" class="flow-green" d="M 1035 262 L 1035 292" marker-end="url(#arr-green)" />
+  <circle r="4" fill="#3fb950" filter="url(#glow-green)">
+    <animateMotion dur="1.8s" repeatCount="indefinite">
+      <mpath href="#p-gke-svc" />
+    </animateMotion>
+  </circle>
+  <path id="p-svc-pod" class="flow-green" d="M 1035 408 L 1035 438" marker-end="url(#arr-green)" />
+  <circle r="4" fill="#3fb950" filter="url(#glow-green)">
+    <animateMotion dur="1.8s" begin="0.6s" repeatCount="indefinite">
+      <mpath href="#p-svc-pod" />
+    </animateMotion>
+  </circle>
+
+  <path id="p-cd-prod" class="flow-green" d="M 800 336 L 800 364 L 874 364 L 874 598 L 310 598 L 310 532 L 276 532" marker-end="url(#arr-green)" />
+  <circle r="5" fill="#3fb950" filter="url(#glow-green)">
+    <animateMotion dur="4.2s" begin="1.8s" repeatCount="indefinite">
+      <mpath href="#p-cd-prod" />
+    </animateMotion>
+  </circle>
+
+  <!-- BOTTOM LEGEND BAR -->
+  <rect x="20" y="612" width="1160" height="50" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2" />
+
+  <circle cx="46" cy="637" r="6" fill="#58a6ff" />
+  <text class="legend-text" x="60" y="641">CI Code, Tests &amp; Image Push</text>
+
+  <circle cx="264" cy="637" r="6" fill="#bc8cff" />
+  <text class="legend-text" x="278" y="641">Secret Manager SSH &amp; IAM Auth</text>
+
+  <circle cx="508" cy="637" r="6" fill="#f0883e" />
+  <text class="legend-text" x="522" y="641">GitOps Manifest (candidate)</text>
+
+  <circle cx="724" cy="637" r="6" fill="#3fb950" />
+  <text class="legend-text" x="738" y="641">GKE Deploy, Pull &amp; prod Promotion</text>
+
+  <text class="card-sub" x="976" y="641">Terraform IaC · GCP GitOps</text>
+</svg>
